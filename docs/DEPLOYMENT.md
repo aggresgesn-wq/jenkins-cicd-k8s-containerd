@@ -282,18 +282,7 @@ kubectl -n webapp exec -it mysql-0 -- sh -c \
 - Jenkins `JENKINS_HOME` 包含凭据与密钥，需整体备份（见 [deploy/jenkins/README.md](../deploy/jenkins/README.md)）。
 - 镜像保留策略：ACR 保留最近 30 个 tag，生产使用不可变 tag（git short sha）。
 
-## 9. 监控与告警
-
-应用在 `/metrics` 暴露 Prometheus 指标，配套告警与 Grafana 面板见 [deploy/monitoring/README.md](../deploy/monitoring/README.md)：
-
-```powershell
-kubectl apply -f deploy/monitoring/servicemonitor.yaml     # Prometheus Operator
-kubectl apply -f deploy/monitoring/prometheusrule.yaml
-```
-
-关键告警：5xx 比例、P95 延迟、登录失败突增、Pod 重启、HPA 达到上限。日志统一输出到 stdout，设置 `LOG_FORMAT=json` 便于采集；审计日志已对密码/Token 脱敏。
-
-## 10. 故障排查
+## 9. 故障排查
 
 | 现象 | 常见原因 | 处理 |
 | --- | --- | --- |
