@@ -8,13 +8,18 @@ Ingress、PVC、NetworkPolicy、PDB 等清单。主发布通过 `ci/release.sh` 
 ```text
 deploy/
 ├── README.md
-└── k8s/
-    ├── kustomization.yaml   # 资源组合入口，不作为主发布命令
-    ├── namespace.yaml       # namespace: webapp
-    ├── base/                # Deployment/Service/PVC/NetworkPolicy 等基础资源
-    └── overlays/
-        ├── staging/         # webapp-staging，固定单副本
-        └── production/      # webapp，生产副本/HPA/PDB
+├── k8s/                     # 应用部署（Kustomize，主路径）
+│   ├── kustomization.yaml   # 资源组合入口，不作为主发布命令
+│   ├── namespace.yaml       # namespace: webapp
+│   ├── base/                # Deployment/Service/PVC/NetworkPolicy 等基础资源
+│   └── overlays/
+│       ├── staging/         # webapp-staging，固定单副本
+│       └── production/      # webapp，生产副本/HPA/PDB
+├── containerd/              # containerd 安装与校验
+├── jenkins/                 # Jenkins 部署、JCasC、Job DSL
+├── gitea/                   # Gitea 安装（实验环境）
+├── github/                  # 仓库初始化脚本
+└── helm/                    # 可选 Helm Chart（未验证）
 ```
 
 ## 前置条件

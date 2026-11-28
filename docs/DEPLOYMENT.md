@@ -1,3 +1,5 @@
+> 本文为旧版说明，其中 Docker 相关内容已过时；当前部署只走 Kubernetes + Kustomize，请以根目录 README 与 `deploy/README.md` 为准。
+
 > 状态更新（2026-11-02）：本文描述加固候选方案，未由 #53 执行。当前实跑基线为 webapp/Jenkinsfile（Gitea 检出（应用源自 Gitee） + nerdctl/BuildKit）；参见根目录 README 和 docs/evidence/build-53/。
 
 # 部署指南

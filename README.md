@@ -50,21 +50,15 @@ Jenkins `#53` 成功构建：Gitea 检出、依赖安装、前端打包、镜像
 crpi-m67ogm8wgcr0rh38.cn-hangzhou.personal.cr.aliyuncs.com/tanchenrui/webapp:<git-short-sha>
 ```
 
-手动推送（Docker）：
-
-```bash
-docker login crpi-m67ogm8wgcr0rh38.cn-hangzhou.personal.cr.aliyuncs.com -u <ACR_USER>
-docker tag webapp:da5526f crpi-m67ogm8wgcr0rh38.cn-hangzhou.personal.cr.aliyuncs.com/tanchenrui/webapp:da5526f
-docker push crpi-m67ogm8wgcr0rh38.cn-hangzhou.personal.cr.aliyuncs.com/tanchenrui/webapp:da5526f
-```
-
-手动推送（containerd / nerdctl）：
+本项目只使用 containerd/nerdctl，不依赖 Docker：
 
 ```bash
 nerdctl login -u <ACR_USER> crpi-m67ogm8wgcr0rh38.cn-hangzhou.personal.cr.aliyuncs.com
 nerdctl tag webapp:da5526f crpi-m67ogm8wgcr0rh38.cn-hangzhou.personal.cr.aliyuncs.com/tanchenrui/webapp:da5526f
 nerdctl push crpi-m67ogm8wgcr0rh38.cn-hangzhou.personal.cr.aliyuncs.com/tanchenrui/webapp:da5526f
 ```
+
+构建使用 `nerdctl build` + BuildKit（读取 `webapp/dockerfile`），不需要 Docker daemon；部署只走 Kubernetes + Kustomize，不提供 Docker/Compose 部署方式。
 
 Jenkins 中推送：
 
