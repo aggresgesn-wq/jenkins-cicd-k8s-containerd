@@ -50,34 +50,20 @@ Jenkins `#53` 成功构建：Gitea 检出、依赖安装、前端打包、镜像
 crpi-m67ogm8wgcr0rh38.cn-hangzhou.personal.cr.aliyuncs.com/tanchenrui/webapp:<git-short-sha>
 ```
 
-推送使用 containerd（`ctr`），不依赖 Docker，也不要再用 `nerdctl login/tag/push`：
+本项目只使用 containerd/nerdctl，不依赖 Docker：
 
 ```bash
-# 1) 给本地镜像打上 ACR tag（源镜像按实际名字替换）
-ctr -n k8s.io images tag \
-  192.168.80.145:30501/tanchenrui/webapp:2c14dbc \
-  crpi-m67ogm8wgcr0rh38.cn-hangzhou.personal.cr.aliyuncs.com/tanchenrui/test:2c14dbc
-
-# 2) 推送（--user 传凭据，不写入磁盘配置）
-ctr -n k8s.io images push --user '<ACR_USER>:<ACR_PASS>' \
-  crpi-m67ogm8wgcr0rh38.cn-hangzhou.personal.cr.aliyuncs.com/tanchenrui/test:2c14dbc
-
-# 3) 本机确认
-crictl images | grep tanchenrui/test
+nerdctl login -u <ACR_USER> crpi-m67ogm8wgcr0rh38.cn-hangzhou.personal.cr.aliyuncs.com
+nerdctl tag webapp:da5526f crpi-m67ogm8wgcr0rh38.cn-hangzhou.personal.cr.aliyuncs.com/tanchenrui/webapp:da5526f
+nerdctl push crpi-m67ogm8wgcr0rh38.cn-hangzhou.personal.cr.aliyuncs.com/tanchenrui/webapp:da5526f
 ```
-
-说明：
-
-- `-n k8s.io` 是 kubelet 使用的 containerd namespace，漏掉会导致 Kubernetes 看不到镜像；
-- `ctr` 没有 `login`，凭据通过 `--user` 传给 `push`；
-- 推送后可在 ACR 控制台「镜像仓库 → 命名空间 → 仓库 → 标签」查看 Digest 与推送时间。
 
 构建使用 `nerdctl build` + BuildKit（读取 `webapp/dockerfile`），不需要 Docker daemon；部署只走 Kubernetes + Kustomize，不提供 Docker/Compose 部署方式。
 
 Jenkins 中推送：
 
 - 在 Jenkins 凭据里保存 ACR 用户名/密码（`Username with password`，ID 必须为 `acr-credentials`，与 `webapp/Jenkinsfile` 的 `credentialsId` 一致）；
-- 流水线内用 `withCredentials` 注入 ACR 凭据，推送使用 containerd（`ctr images push --user`）或等价客户端；
+- 流水线内用 `withCredentials` 注入，`nerdctl login` 后 `nerdctl push ${FULL_IMG}`；
 - 私有仓库拉取还需在命名空间创建 `docker-registry` 类型的 imagePullSecret。
 
 ## Kubernetes 部署
