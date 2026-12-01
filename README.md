@@ -44,23 +44,36 @@ Jenkins `#53` 成功构建：Gitea 检出、依赖安装、前端打包、镜像
 
 ## 推送镜像到阿里云 ACR
 
-镜像地址约定：
+镜像地址由三段组成：
 
 ```text
-crpi-m67ogm8wgcr0rh38.cn-hangzhou.personal.cr.aliyuncs.com/tanchenrui/webapp:<git-short-sha>
+<registry>/<namespace>/<repo>:<tag>
+
+crpi-m67ogm8wgcr0rh38.cn-hangzhou.personal.cr.aliyuncs.com/tanchenrui/test:2c14dbc
 ```
 
-本项目只使用 containerd/nerdctl，不依赖 Docker：
+### 推送命令（nerdctl）
 
 ```bash
+# 1) 登录 ACR（按提示输入密码）
 nerdctl login -u <ACR_USER> crpi-m67ogm8wgcr0rh38.cn-hangzhou.personal.cr.aliyuncs.com
-nerdctl tag webapp:da5526f crpi-m67ogm8wgcr0rh38.cn-hangzhou.personal.cr.aliyuncs.com/tanchenrui/webapp:da5526f
-nerdctl push crpi-m67ogm8wgcr0rh38.cn-hangzhou.personal.cr.aliyuncs.com/tanchenrui/webapp:da5526f
+
+# 2) 给本地镜像打 ACR tag（源镜像按实际替换）
+nerdctl tag 192.168.80.145:30501/tanchenrui/webapp:2c14dbc \
+  crpi-m67ogm8wgcr0rh38.cn-hangzhou.personal.cr.aliyuncs.com/tanchenrui/test:2c14dbc
+
+# 3) 推送
+nerdctl push crpi-m67ogm8wgcr0rh38.cn-hangzhou.personal.cr.aliyuncs.com/tanchenrui/test:2c14dbc
+
+# 4) 本机确认
+crictl images | grep tanchenrui/test
 ```
 
-构建使用 `nerdctl build` + BuildKit（读取 `webapp/dockerfile`），不需要 Docker daemon；部署只走 Kubernetes + Kustomize，不提供 Docker/Compose 部署方式。
+构建使用 `nerdctl build` + BuildKit（读取 `webapp/dockerfile`），不需要 Docker daemon；部署只走 Kubernetes + Kustomize。
 
-Jenkins 中推送：
+> ACR 个人版控制台对 OCI manifest 解析不完整时，会出现“镜像大小 -、层信息为空”。需要用 Docker v2 manifest 覆盖同一个 tag，处理方式见 [docs/JENKINS-PIPELINE.md](docs/JENKINS-PIPELINE.md) 的「ACR 推送验证」。
+
+### Jenkins 中推送
 
 - 在 Jenkins 凭据里保存 ACR 用户名/密码（`Username with password`，ID 必须为 `acr-credentials`，与 `webapp/Jenkinsfile` 的 `credentialsId` 一致）；
 - 流水线内用 `withCredentials` 注入，`nerdctl login` 后 `nerdctl push ${FULL_IMG}`；
