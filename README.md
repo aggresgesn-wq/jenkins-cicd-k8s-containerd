@@ -59,7 +59,7 @@ crpi-m67ogm8wgcr0rh38.cn-hangzhou.personal.cr.aliyuncs.com/tanchenrui/test:2c14d
 nerdctl login -u <ACR_USER> crpi-m67ogm8wgcr0rh38.cn-hangzhou.personal.cr.aliyuncs.com
 
 # 2) 给本地镜像打 ACR tag（源镜像按实际替换）
-nerdctl tag 192.168.80.145:30501/tanchenrui/webapp:2c14dbc \
+nerdctl tag webapp:2c14dbc \
   crpi-m67ogm8wgcr0rh38.cn-hangzhou.personal.cr.aliyuncs.com/tanchenrui/test:2c14dbc
 
 # 3) 推送

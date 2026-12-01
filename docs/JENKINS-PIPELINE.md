@@ -78,7 +78,7 @@
 
 在 `k8s-master` 上把已构建镜像推送到阿里云 ACR，并回读 manifest 校验：
 
-- 源镜像：`192.168.80.145:30501/tanchenrui/webapp:2c14dbc`
+- 源镜像：本地构建产物 `webapp:2c14dbc`
 - 目标：`crpi-m67ogm8wgcr0rh38.cn-hangzhou.personal.cr.aliyuncs.com/tanchenrui/test:2c14dbc`
 - OCI manifest：`sha256:ff4e9c161c003ca666b4a68130720681888a9d0786f84b69db457b13f1871e4d`
 - Docker v2 manifest（ACR 控制台可识别）：`sha256:cf1a6814ebce0821a956891e7dd29eaab804b0a434a27d1c083ef602ef032b98`
