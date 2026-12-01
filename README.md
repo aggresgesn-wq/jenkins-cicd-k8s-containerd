@@ -1,6 +1,6 @@
 # Gitea/GitLab + Jenkins + Kubernetes（containerd）CI/CD 实践
 
-从代码托管平台拉取源码，用仓库里的 `Jenkinsfile` 驱动 Jenkins 完成构建与部署，最终在 Kubernetes 集群里通过 containerd 运行应用，并用 Service/Ingress 对外访问。
+从代码托管平台拉取源码，用仓库里的 `Jenkinsfile` 驱动 Jenkins 完成构建并推送镜像到阿里云 ACR，最终在 Kubernetes 集群里通过 containerd 运行应用，并用 Service/Ingress 对外访问。
 
 ## 链路
 
@@ -8,15 +8,20 @@
 Gitea / GitLab（源码）
         │  webhook 或手动触发
         ▼
-Jenkins（Pipeline：拉代码 → 装依赖 → 构建镜像 → 推送镜像仓库）
-        │  kubectl / kustomize
+Jenkins（Pipeline：拉代码 → 装依赖 → nerdctl + BuildKit 构建镜像）
+        │  nerdctl push（凭据 acr-credentials）
         ▼
-Kubernetes API Server ──▶ 节点 kubelet ──▶ containerd ──▶ Pod
+阿里云 ACR  crpi-m67ogm8wgcr0rh38.cn-hangzhou.personal.cr.aliyuncs.com/tanchenrui/test:<tag>
+        │  kubectl / kustomize 部署（Deployment 的 image 指向 ACR 地址）
+        ▼
+Kubernetes API Server ──▶ 节点 kubelet ──▶ containerd ──拉取镜像──▶ Pod
                                                         │
                                               Service / Ingress
                                                         │
                                                      浏览器访问
 ```
+
+镜像仓库这一段已在实验环境验证：`tanchenrui/test:2c14dbc` 推送成功，ACR 控制台显示 543.716 MB、13 层；ACR 个人版对 OCI manifest 解析不完整，需要用 Docker v2 manifest（见 [docs/JENKINS-PIPELINE.md](docs/JENKINS-PIPELINE.md)）。
 
 ## 真实构建记录
 
