@@ -1,0 +1,29 @@
+# 首次启动创建 admin 账号；密码从 Secret jenkins-admin 注入，不再明文写入。
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: jenkins-init
+  namespace: jenkins
+data:
+  01-admin.groovy: |
+    import hudson.security.*
+    import jenkins.model.Jenkins
+    import jenkins.install.InstallState
+
+    def j = Jenkins.instance
+    def realm = j.getSecurityRealm()
+    if (realm == null || realm.getClass().getName().contains("None")) {
+      realm = new HudsonPrivateSecurityRealm(false)
+      j.setSecurityRealm(realm)
+    }
+    if (realm.getUser("admin") == null) {
+      def pwd = System.getenv("JENKINS_ADMIN_PASSWORD")
+      if (pwd == null || pwd.isEmpty()) {
+        throw new IllegalStateException("JENKINS_ADMIN_PASSWORD is required")
+      }
+      realm.createAccount("admin", pwd)
+    }
+    j.setAuthorizationStrategy(new FullControlOnceLoggedInAuthorizationStrategy())
+    j.setInstallState(InstallState.INITIAL_SETUP_COMPLETED)
+    j.save()
+    println("JENKINS_INIT_DONE")

@@ -1,3 +1,4 @@
+# 可选 Helm values：现网 145 使用 raw manifest（deployment.yaml 等），本文件未参与现网部署。
 # Jenkins Controller 的 Helm values（对应 chart: jenkins/jenkins）
 #
 # 安装：

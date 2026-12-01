@@ -1,3 +1,4 @@
+// 早期 GitHub 版 Job DSL 模板，现网 145 未使用；现网对齐版本见 webapp.groovy。
 // Jenkins Job DSL：自动创建 webapp 流水线 Job
 //
 // 前置：Jenkins 安装 job-dsl 插件，并在 JCasC/系统设置中配置 Job DSL 种子任务，
