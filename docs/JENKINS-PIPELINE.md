@@ -80,8 +80,11 @@
 
 - 源镜像：`192.168.80.145:30501/tanchenrui/webapp:2c14dbc`
 - 目标：`crpi-m67ogm8wgcr0rh38.cn-hangzhou.personal.cr.aliyuncs.com/tanchenrui/test:2c14dbc`
-- Manifest：`sha256:ff4e9c161c003ca666b4a68130720681888a9d0786f84b69db457b13f1871e4d`
-- 校验：ACR token 流程拉取 manifest 返回 HTTP 200，config digest 与本地一致
+- OCI manifest：`sha256:ff4e9c161c003ca666b4a68130720681888a9d0786f84b69db457b13f1871e4d`
+- Docker v2 manifest（ACR 控制台可识别）：`sha256:cf1a6814ebce0821a956891e7dd29eaab804b0a434a27d1c083ef602ef032b98`
+- 控制台显示：状态正常、镜像大小 543.716 MB、13 层、推送时间 2026-12-01 14:24:28
+
+![ACR 控制台：2c14dbc 推送成功](images/acr/01-acr-push-success.png)
 
 命令（凭据不入库，实际执行时用 Jenkins 凭据或临时登录）：
 

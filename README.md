@@ -66,6 +66,10 @@ Jenkins 中推送：
 - 流水线内用 `withCredentials` 注入，`nerdctl login` 后 `nerdctl push ${FULL_IMG}`；
 - 私有仓库拉取还需在命名空间创建 `docker-registry` 类型的 imagePullSecret。
 
+推送成功后在 ACR 控制台可以看到大小与层信息：
+
+<img src="docs/images/acr/01-acr-push-success.png" width="900" alt="ACR 推送成功：2c14dbc，543.716 MB"/>
+
 ## Kubernetes 部署
 
 前置：kubectl 已连接集群，集群有 Ingress Controller（示例 ingress-nginx）。
