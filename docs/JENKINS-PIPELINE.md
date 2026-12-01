@@ -73,3 +73,19 @@
 ### kubectl 容器无法执行 sh
 
 `container('kubectl')` 在该 Pod 里无法启动 `sh`（工作区权限/容器用户问题），因此真实部署阶段暂时回退为占位；后续建议把 kubectl 挂进 `python` 容器并用 SA token 调用。
+
+## ACR 推送验证（2026-12-01）
+
+在 `k8s-master` 上把已构建镜像推送到阿里云 ACR，并回读 manifest 校验：
+
+- 源镜像：`192.168.80.145:30501/tanchenrui/webapp:2c14dbc`
+- 目标：`crpi-m67ogm8wgcr0rh38.cn-hangzhou.personal.cr.aliyuncs.com/tanchenrui/test:2c14dbc`
+- Manifest：`sha256:ff4e9c161c003ca666b4a68130720681888a9d0786f84b69db457b13f1871e4d`
+- 校验：ACR token 流程拉取 manifest 返回 HTTP 200，config digest 与本地一致
+
+命令（凭据不入库，实际执行时用 Jenkins 凭据或临时登录）：
+
+```bash
+ctr -n k8s.io images push --user '<ACR_USER>:<ACR_PASS>' \
+  crpi-m67ogm8wgcr0rh38.cn-hangzhou.personal.cr.aliyuncs.com/tanchenrui/test:2c14dbc
+```
