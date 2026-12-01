@@ -33,7 +33,7 @@
 3. `python` 容器安装 uv 并按 `pyproject.toml` 安装依赖；
 4. `nerdctl` 容器连接 `buildkitd` sidecar，多阶段构建前端（Node 18）+ 后端（Python 3.11）；
 5. 镜像以阿里云 ACR 地址命名构建，完成后 `Loaded image` 到节点 containerd；
-6. 镜像构建完成后推送到阿里云 ACR（`nerdctl push`）；第 4 阶段目前只输出占位提示，尚未执行 `kubectl` 发布。
+6. 镜像构建完成后用 containerd（`ctr images push`）推送到阿里云 ACR；第 4 阶段目前只输出占位提示，尚未执行 `kubectl` 发布。
 
 ## 镜像推送到阿里云 ACR
 
@@ -44,7 +44,7 @@
 - 标签：`<git short sha>`，例如 `da5526f`
 - 完整地址：`crpi-m67ogm8wgcr0rh38.cn-hangzhou.personal.cr.aliyuncs.com/tanchenrui/webapp:da5526f`
 
-推送依赖 Jenkins 中 ID 为 `acr-credentials` 的 `Username with password` 凭据（与 `webapp/Jenkinsfile` 中的 `credentialsId` 一致），由构建阶段完成 `nerdctl login` 与 `nerdctl push`。
+推送使用 containerd：`ctr -n k8s.io images tag` 打 ACR tag，再 `ctr -n k8s.io images push --user '<USER>:<PASS>'`。Jenkins 中把 ACR 凭据存为 `acr-credentials`，凭据只在运行时注入，不写入文件。
 
 ## 已知问题与规避
 
